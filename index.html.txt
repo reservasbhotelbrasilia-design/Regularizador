@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regularizador de Reservas Pro</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #334155;
+            --border: #e2e8f0;
+            --error: #ef4444;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+            --info-text: #1e40af;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            color: var(--primary);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        select, input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fff;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .dynamic-diarias-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px dashed var(--border);
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            display: none;
+            background-color: var(--info-bg);
+            border: 1px solid var(--info-border);
+            color: var(--info-text);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .info-box ul {
+            margin: 5px 0 0 18px;
+            padding: 0;
+        }
+
+        .output-container {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .output-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        textarea {
+            flex: 1;
+            height: 95px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: #f1f5f9;
+            font-family: monospace;
+            font-size: 13px;
+            resize: none;
+            outline: none;
+            color: #1e293b;
+        }
+
+        .btn-copy {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0 20px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .btn-copy:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .error-message {
+            display: none;
+            background-color: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: var(--error);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .success-toast {
+            display: none;
+            background-color: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #047857;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <h1>Regularizador de Reservas</h1>
+    </div>
+
+    <div id="errorBox" class="error-message"></div>
+
+    <div class="form-grid">
+        <!-- Portal -->
+        <div class="field-group">
+            <label for="portal">Portal / Canal</label>
+            <select id="portal" onchange="adaptarPortais()">
+                <option value="BOOKING">Booking.com</option>
+                <option value="EXPEDIA">Expedia</option>
+                <option value="DECOLAR">Decolar</option>
+                <option value="LETSBOOK">LetsBook / Site</option>
+                <option value="OMNIBEES">OMNIBEES</option>
+                <option value="B2B">B2B</option>
+            </select>
+        </div>
+
+        <!-- Tipo de Tarifa -->
+        <div class="field-group">
+            <label for="tarifa">Tipo de Tarifa / Regra</label>
+            <select id="tarifa" onchange="tratarMudancaTarifa()"></select>
+        </div>
+
+        <!-- Datas -->
+        <div class="field-group" id="groupCheckin" style="display: none;">
+            <label for="checkin">Data Check-in</label>
+            <input type="date" id="checkin" onchange="atualizarDatasEGrid()">
+        </div>
+
+        <div class="field-group" id="groupCheckout" style="display: none;">
+            <label for="checkout">Data Check-out</label>
+            <input type="date" id="checkout" onchange="atualizarDatasEGrid()">
+        </div>
+
+        <!-- Bandeira do Cartão -->
+        <div class="field-group" id="groupBandeira" style="display: none;">
+            <label for="bandeira">Bandeira do Cartão</label>
+            <input type="text" id="bandeira" placeholder="Ex: MASTER, VISA, ELO" oninput="limparSaida()" onkeypress="checarEnter(event)">
+        </div>
+
+        <!-- Acomodação -->
+        <div class="field-group">
+            <label for="acomodacao">Acomodação / Regime</label>
+            <select id="acomodacao" onchange="limparSaida()">
+                <option value="SGL">SGL</option>
+                <option value="DBL">DBL</option>
+                <option value="SGL NET">SGL NET</option>
+                <option value="SGL COMISS">SGL COMISS</option>
+                <option value="DBL NET">DBL NET</option>
+                <option value="DBL COMISS">DBL COMISS</option>
+                <option value="SGL NET OU COMISS">SGL NET OU COMISS</option>
+            </select>
+        </div>
+
+        <!-- Quantidade de Diárias -->
+        <div class="field-group">
+            <label for="diarias">Quantidade de Diárias</label>
+            <input type="number" id="diarias" value="1" min="1" oninput="atualizarGradeManual()" onkeypress="checarEnter(event)">
+        </div>
+
+        <!-- Valor Total -->
+        <div class="field-group" id="groupValorTotal">
+            <label for="valorTotal">Valor Total Bruto das Diárias</label>
+            <input type="text" id="valorTotal" placeholder="R$ 0,00" oninput="aplicarMascara(this)" onkeypress="checarEnter(event)">
+        </div>
+    </div>
+
+    <!-- Opção de Diárias Variadas -->
+    <div id="groupValoresDiferentes" class="checkbox-group" style="display: none;">
+        <input type="checkbox" id="chkValoresDiferentes" onchange="toggleValoresDiferentes()">
+        <label for="chkValoresDiferentes">Informar valores diferentes para cada diária</label>
+    </div>
+
+    <!-- Campos Dinâmicos por Diária -->
+    <div id="containerValoresDiarias" class="dynamic-diarias-grid" style="display: none;"></div>
+
+    <!-- Lembrete Operacional -->
+    <div id="infoBox" class="info-box"></div>
+
+    <!-- Saída do Resultado -->
+    <div class="output-container">
+        <label for="resultado">Comentário Padronizado (Gerado Automaticamente)</label>
+        <div class="output-wrapper">
+            <textarea id="resultado" readonly placeholder="Preencha os campos e pressione Enter..."></textarea>
+            <button class="btn-copy" onclick="copiarComentario()">Copiar</button>
+        </div>
+        <div id="successToast" class="success-toast">Copiado para a área de transferência!</div>
+    </div>
+</div>
+
+<script>
+    const configuracaoPortais = {
+        BOOKING: [
+            { value: "DIRETO", label: "Pagamento Direto" },
+            { value: "NR", label: "Não Reembolsável" },
+            { value: "FLEX", label: "Tarifa Flexível" }
+        ],
+        EXPEDIA: [
+            { value: "NR", label: "Não Reembolsável" },
+            { value: "FLEX", label: "Tarifa Flexível" },
+            { value: "DIRETO", label: "Pagamento Direto" }
+        ],
+        DECOLAR: [
+            { value: "NR", label: "Não Reembolsável" },
+            { value: "FLEX", label: "Tarifa Flexível" },
+            { value: "HOTEL", label: "Pagamento no Hotel" }
+        ],
+        LETSBOOK: [
+            { value: "FLEX", label: "Flexível" },
+            { value: "NR", label: "Não Reembolsável" }
+        ],
+        OMNIBEES: [
+            { value: "DEB_DI", label: "DEB DI" },
+            { value: "FATURADAS", label: "FATURADAS" }
+        ],
+        B2B: [
+            { value: "DEB_DI", label: "DEB DI" },
+            { value: "FATURADAS", label: "FATURADAS" },
+            { value: "DIRETO", label: "Pagamento Direto" }
+        ]
+    };
+
+    function adaptarPortais() {
+        const portal = document.getElementById("portal").value;
+        const comboTarifa = document.getElementById("tarifa");
+        
+        comboTarifa.innerHTML = "";
+        configuracaoPortais[portal].forEach(t => {
+            let opt = document.createElement("option");
+            opt.value = t.value;
+            opt.textContent = t.label;
+            comboTarifa.appendChild(opt);
+        });
+
+        const usaDatas = (portal === "OMNIBEES" || portal === "B2B" || portal === "LETSBOOK");
+        document.getElementById("groupCheckin").style.display = usaDatas ? "flex" : "none";
+        document.getElementById("groupCheckout").style.display = usaDatas ? "flex" : "none";
+
+        tratarMudancaTarifa();
+    }
+
+    function tratarMudancaTarifa() {
+        const portal = document.getElementById("portal").value;
+        const tarifa = document.getElementById("tarifa").value;
+        
+        document.getElementById("groupBandeira").style.display = (tarifa === "DEB_DI") ? "flex" : "none";
+
+        const infoBox = document.getElementById("infoBox");
+        infoBox.style.display = "none";
+        infoBox.innerHTML = "";
+
+        if (portal === "OMNIBEES" || portal === "B2B") {
+            let htmlInfo = "📌 <b>Procedimento Operacional:</b><ul>";
+            htmlInfo += "<li>Não precisa alterar a tarifa no orçamento (migra corretamente).</li>";
+            htmlInfo += "<li>Salvar doc na pasta do dia no check-in e anexar na reserva.</li>";
+            if (tarifa === "FATURADAS" && portal === "OMNIBEES") {
+                htmlInfo += "<li><b>Exceções:</b> TMC e TREND são PAX ASSINA NOTA. ADVANTOS precisa alterar a diária (dividir por 1.13).</li>";
+            }
+            htmlInfo += "</ul>";
+            infoBox.innerHTML = htmlInfo;
+            infoBox.style.display = "block";
+        }
+
+        atualizarDatasEGrid();
+    }
+
+    function atualizarDatasEGrid() {
+        const checkinVal = document.getElementById("checkin").value;
+        const checkoutVal = document.getElementById("checkout").value;
+        
+        if (checkinVal && checkoutVal) {
+            const dtIn = parseDataLocal(checkinVal);
+            const dtOut = parseDataLocal(checkoutVal);
+            
+            const diffMs = dtOut - dtIn;
+            const diffDias = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+            if (diffDias > 0) {
+                document.getElementById("diarias").value = diffDias;
+            }
+        }
+        atualizarGradeManual();
+    }
+
+    function atualizarGradeManual() {
+        const qtdDiarias = parseInt(document.getElementById("diarias").value) || 0;
+        const groupValoresDiferentes = document.getElementById("groupValoresDiferentes");
+
+        if (qtdDiarias > 1) {
+            groupValoresDiferentes.style.display = "flex";
+        } else {
+            groupValoresDiferentes.style.display = "none";
+            document.getElementById("chkValoresDiferentes").checked = false;
+        }
+
+        toggleValoresDiferentes();
+    }
+
+    function toggleValoresDiferentes() {
+        const chk = document.getElementById("chkValoresDiferentes").checked;
+        const container = document.getElementById("containerValoresDiarias");
+        const groupValorTotal = document.getElementById("groupValorTotal");
+        const qtdDiarias = parseInt(document.getElementById("diarias").value) || 0;
+        const checkinVal = document.getElementById("checkin").value;
+
+        if (chk && qtdDiarias > 1) {
+            groupValorTotal.style.display = "none";
+            container.style.display = "grid";
+            container.innerHTML = "";
+
+            let datas = obterListaDatas(checkinVal, qtdDiarias);
+
+            for (let i = 0; i < qtdDiarias; i++) {
+                let rotulaData = datas[i] ? ` (${datas[i]})` : ` ${i + 1}`;
+                let div = document.createElement("div");
+                div.className = "field-group";
+                div.innerHTML = `
+                    <label>Valor Diária${rotulaData}</label>
+                    <input type="text" class="input-diaria-indiv" placeholder="R$ 0,00" oninput="aplicarMascara(this)" onkeypress="checarEnter(event)">
+                `;
+                container.appendChild(div);
+            }
+        } else {
+            groupValorTotal.style.display = "flex";
+            container.style.display = "none";
+            container.innerHTML = "";
+        }
+        limparSaida();
+    }
+
+    function parseDataLocal(dateStr) {
+        let parts = dateStr.split('-');
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function obterListaDatas(checkinStr, qtd) {
+        let datas = [];
+        if (!checkinStr) return datas;
+        
+        let current = parseDataLocal(checkinStr);
+        for (let i = 0; i < qtd; i++) {
+            let dia = String(current.getDate()).padStart(2, '0');
+            let mes = String(current.getMonth() + 1).padStart(2, '0');
+            datas.push(`${dia}/${mes}`);
+            current.setDate(current.getDate() + 1);
+        }
+        return datas;
+    }
+
+    function aplicarMascara(input) {
+        let valor = input.value.replace(/\D/g, "");
+        valor = (valor / 100).toFixed(2) + "";
+        valor = valor.replace(".", ",");
+        valor = valor.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+        input.value = valor ? "R$ " + valor : "";
+        limparSaida();
+    }
+
+    function extrairValorFloat(texto) {
+        if (!texto) return 0;
+        let limpo = texto.replace("R$", "").replace(/\./g, "").replace(",", ".").trim();
+        return parseFloat(limpo) || 0;
+    }
+
+    function formatarMoedaBR(valor) {
+        return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function limparSaida() {
+        document.getElementById("resultado").value = "";
+        document.getElementById("errorBox").style.display = "none";
+    }
+
+    function checarEnter(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            processarCalculo();
+        }
+    }
+
+    function processarCalculo() {
+        const errorBox = document.getElementById("errorBox");
+        errorBox.style.display = "none";
+
+        const portal = document.getElementById("portal").value;
+        const tarifa = document.getElementById("tarifa").value;
+        const acomodacao = document.getElementById("acomodacao").value;
+        const bandeiraInput = document.getElementById("bandeira").value.trim().toUpperCase();
+        const bandeira = bandeiraInput ? bandeiraInput : "(BANDEIRA)";
+        const qtdDiarias = parseInt(document.getElementById("diarias").value) || 0;
+        const checkinVal = document.getElementById("checkin").value;
+        const chkValoresDiferentes = document.getElementById("chkValoresDiferentes").checked;
+
+        if (qtdDiarias <= 0) {
+            errorBox.textContent = "⚠️ Erro: A quantidade de diárias precisa ser no mínimo 1.";
+            errorBox.style.display = "block";
+            return;
+        }
+
+        let stringDiariasFormatada = "";
+        let valorTotal = 0;
+        let datas = obterListaDatas(checkinVal, qtdDiarias);
+
+        // OMNIBEES, B2B e LETSBOOK (SITE) mantêm o valor exato sem divisão por 1.13
+        let semCalculoDivisao = (portal === "OMNIBEES" || portal === "B2B" || portal === "LETSBOOK");
+
+        if (chkValoresDiferentes && qtdDiarias > 1) {
+            let inputsIndiv = document.querySelectorAll(".input-diaria-indiv");
+            let partesDiarias = [];
+            
+            for (let i = 0; i < inputsIndiv.length; i++) {
+                let vBruto = extrairValorFloat(inputsIndiv[i].value);
+                if (vBruto <= 0) {
+                    errorBox.textContent = `⚠️ Erro: Preencha o valor da diária ${i + 1}.`;
+                    errorBox.style.display = "block";
+                    return;
+                }
+                valorTotal += vBruto;
+                
+                let vExibir = semCalculoDivisao ? vBruto : (vBruto / 1.13);
+                let prefixoData = datas[i] ? `${datas[i]} ` : "";
+                partesDiarias.push(`${prefixoData}R$ ${formatarMoedaBR(vExibir)} + 13%`);
+            }
+            stringDiariasFormatada = partesDiarias.join(" // ");
+        } else {
+            valorTotal = extrairValorFloat(document.getElementById("valorTotal").value);
+            if (valorTotal <= 0) {
+                errorBox.textContent = "⚠️ Erro: O valor total das diárias precisa ser maior que R$ 0,00.";
+                errorBox.style.display = "block";
+                return;
+            }
+
+            let diariaExibir = semCalculoDivisao ? (valorTotal / qtdDiarias) : ((valorTotal / qtdDiarias) / 1.13);
+
+            if (datas.length > 0) {
+                let partesDiarias = datas.map(d => `${d} R$ ${formatarMoedaBR(diariaExibir)} + 13%`);
+                stringDiariasFormatada = partesDiarias.join(" // ");
+            } else {
+                stringDiariasFormatada = `R$ ${formatarMoedaBR(diariaExibir)} + 13%`;
+            }
+        }
+
+        let comentario = "";
+        let diariaNetPadrao = (valorTotal / qtdDiarias) / 1.13;
+
+        // ---- BOOKING ----
+        if (portal === "BOOKING") {
+            if (tarifa === "DIRETO") {
+                comentario = `PGTO DIR// ${acomodacao} // R$ ${formatarMoedaBR(diariaNetPadrao)} + 13%`;
+            } else if (tarifa === "NR") {
+                comentario = `TRF NÃO REEMBOLSÁVEL JÁ PAGA R$ ${formatarMoedaBR(valorTotal)} // ${acomodacao} R$ ${formatarMoedaBR(diariaNetPadrao)} + 13% // EM CASO DE NO SHOW É COBRADO INTEGRAL`;
+            } else if (tarifa === "FLEX") {
+                let valorCalc = (qtdDiarias === 1) ? valorTotal : diariaNetPadrao;
+                comentario = `PGTO DIR// ${acomodacao} // R$ ${formatarMoedaBR(valorCalc)} + 13%`;
+            }
+        } 
+        
+        // ---- EXPEDIA ----
+        else if (portal === "EXPEDIA") {
+            if (tarifa === "NR") {
+                comentario = `TRF CONF NÃO REEMBOLSÁVEL // DEB TOTAL R$ ${formatarMoedaBR(valorTotal)} // ${acomodacao} R$ ${formatarMoedaBR(diariaNetPadrao)} +13% // EM CASO DE NO SHOW É COBRADO INTEGRAL`;
+            } else if (tarifa === "FLEX") {
+                comentario = `TRF CONF // DEB TOTAL R$ ${formatarMoedaBR(valorTotal)} // ${acomodacao} R$ ${formatarMoedaBR(diariaNetPadrao)} +13%`;
+            } else if (tarifa === "DIRETO") {
+                comentario = `PGTO DIR// ${acomodacao} // R$ ${formatarMoedaBR(diariaNetPadrao)} + 13%`;
+            }
+        } 
+        
+        // ---- DECOLAR ----
+        else if (portal === "DECOLAR") {
+            if (tarifa === "HOTEL") {
+                let diariaBruta = valorTotal / qtdDiarias;
+                comentario = `PGTO DIR// ${acomodacao} // R$ ${formatarMoedaBR(diariaBruta)} + 13%`;
+            } else {
+                let taxaServico = valorTotal * 0.10;
+                let debValor = valorTotal * 0.90; 
+                
+                if (tarifa === "NR") {
+                    let diariaNetDecolar = (debValor / qtdDiarias) / 1.03; 
+                    comentario = `TRF CONF NÃO REEMBOLSÁVEL // DEB VALOR (DI E ISS) R$ ${formatarMoedaBR(debValor)} // ${acomodacao} R$ ${formatarMoedaBR(diariaNetDecolar)} +3% // COBRAR TAXA DE SERVIÇO DO PAX R$ ${formatarMoedaBR(taxaServico)} // EM CASO DE NO SHOW COBRANÇA INTEGRAL`;
+                } else if (tarifa === "FLEX") {
+                    let diariaNetDecolar = (debValor / qtdDiarias) / 1.13; 
+                    comentario = `TRF CONF // DEB VALOR (DI E ISS) R$ ${formatarMoedaBR(debValor)} // ${acomodacao} R$ ${formatarMoedaBR(diariaNetDecolar)} +13% // COBRAR TAXA DE SERVIÇO DO PAX R$ ${formatarMoedaBR(taxaServico)}`;
+                }
+            }
+        } 
+        
+        // ---- LETSBOOK (SITE) ----
+        else if (portal === "LETSBOOK") {
+            if (tarifa === "FLEX") {
+                comentario = `PGTO DIR // ${acomodacao} // ${stringDiariasFormatada}`;
+            } else if (tarifa === "NR") {
+                let valorTotalPagoCom13 = valorTotal * 1.13;
+                comentario = `TRF NÃO REEMBOLSÁVEL JÁ PAGA R$ ${formatarMoedaBR(valorTotalPagoCom13)} // ${acomodacao} // ${stringDiariasFormatada} // EM CASO DE NO SHOW É COBRADO INTEGRAL`;
+            }
+        }
+
+        // ---- OMNIBEES ----
+        else if (portal === "OMNIBEES") {
+            if (tarifa === "DEB_DI") {
+                comentario = `RSV BEE2PAY - ENCERRAR NO CC ${bandeira} // DEB DI E TXS // ${acomodacao} // ${stringDiariasFormatada} // PAX ASSINA NOTA // NF PARA EMPRESA (VERIFICAR EMISSÃO DA NOTA)`;
+            } else if (tarifa === "FATURADAS") {
+                comentario = `TRF CONF // FAT DI E TXS // ${acomodacao} // ${stringDiariasFormatada}`;
+            }
+        }
+
+        // ---- B2B ----
+        else if (portal === "B2B") {
+            if (tarifa === "DEB_DI") {
+                comentario = `RSV B2BPAY - ENCERRAR NO CC ${bandeira} // DEB DI E TXS // ${acomodacao} // ${stringDiariasFormatada} // PAX ASSINA NOTA // NF PARA EMPRESA (VERIFICAR EMISSÃO DA NOTA)`;
+            } else if (tarifa === "FATURADAS") {
+                comentario = `FAT DI E TXS // ${acomodacao} // ${stringDiariasFormatada} // PAX ASSINA NOTA`;
+            } else if (tarifa === "DIRETO") {
+                comentario = `PGTO DI // ${acomodacao} // ${stringDiariasFormatada}`;
+            }
+        }
+
+        document.getElementById("resultado").value = comentario;
+    }
+
+    function copiarComentario() {
+        const resultado = document.getElementById("resultado");
+        if (!resultado.value) return;
+
+        resultado.select();
+        resultado.setSelectionRange(0, 99999);
+
+        navigator.clipboard.writeText(resultado.value).then(() => {
+            const toast = document.getElementById("successToast");
+            toast.style.display = "block";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 2500);
+        });
+    }
+
+    window.onload = adaptarPortais;
+</script>
+
+</body>
+</html>
